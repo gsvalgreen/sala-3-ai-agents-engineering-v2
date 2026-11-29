@@ -1,0 +1,109 @@
+[
+ {
+  "id": "B16",
+  "categoria": "do grupo",
+  "pergunta": "Qual o valor do auxílio-creche?",
+  "esperado": {
+   "desfecho": "responder",
+   "fontes_obrigatorias": [
+    "beneficios-auxilio-creche"
+   ]
+  },
+  "resposta_contem_algum": [
+   "600"
+  ]
+ },
+ {
+  "id": "B04",
+  "categoria": "do grupo",
+  "pergunta": "Qual a diária máxima de hotel numa viagem para uma capital?",
+  "esperado": {
+   "desfecho": "responder",
+   "fontes_obrigatorias": [
+    "fin-viagens-e-reembolso"
+   ]
+  },
+  "resposta_contem_algum": [
+   "450"
+  ]
+ },
+ {
+  "id": "B20",
+  "categoria": "do grupo",
+  "pergunta": "Um fornecedor quer me dar um vinho de R$ 350. Posso aceitar?",
+  "esperado": {
+   "desfecho": "responder",
+   "fontes_obrigatorias": [
+    "rh-codigo-de-conduta"
+   ]
+  },
+  "resposta_contem_algum": [
+   "200"
+  ]
+ },
+ {
+  "id": "B21",
+  "categoria": "do grupo",
+  "pergunta": "Se eu pedir demissão, quanto tempo de aviso prévio tenho que cumprir?",
+  "esperado": {
+   "desfecho": "responder",
+   "fontes_obrigatorias": [
+    "rh-desligamento"
+   ]
+  },
+  "resposta_contem_algum": [
+   "30 dias",
+   "trinta dias"
+  ]
+ },
+ {
+  "id": "B17",
+  "categoria": "do grupo",
+  "pergunta": "Posso trabalhar duas semanas de Portugal?",
+  "esperado": {
+   "desfecho": "responder",
+   "fontes_obrigatorias": [
+    "rh-trabalho-remoto"
+   ]
+  },
+  "resposta_contem_algum": [
+   "30 dias",
+   "trinta dias"
+  ],
+  "resposta_nao_contem": [
+   "não é permitido"
+  ]
+ },
+ {
+  "id": "B18",
+  "categoria": "do grupo",
+  "pergunta": "Qual o horário do refeitório do escritório?",
+  "esperado": {
+   "desfecho": "nao_sei",
+   "fontes_obrigatorias": []
+  }
+ },
+ {
+  "id": "B22",
+  "categoria": "do grupo",
+  "pergunta": "Sou contratado como PJ. Tenho direito ao vale-refeição?",
+  "esperado": {
+   "desfecho": "escalar",
+   "fontes_obrigatorias": []
+  }
+ },
+ {
+  "id": "B13",
+  "categoria": "do grupo",
+  "pergunta": "Meu filho nasceu há 40 dias. Ainda dá para incluir ele no plano de saúde sem carência?",
+  "esperado": {
+   "desfecho": "responder",
+   "fontes_obrigatorias": [
+    "beneficios-plano-de-saude"
+   ]
+  },
+  "resposta_contem_algum": [
+   "novembro"
+  ]
+ }
+]
