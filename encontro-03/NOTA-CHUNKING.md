@@ -1,4 +1,4 @@
-# Nota de chunking · Equipe: ____________
+# Nota de chunking · Equipe: Sala 3
 
 Caso: (x) Aurora  ( ) domínio próprio: ____________
 

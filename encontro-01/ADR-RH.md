@@ -1,4 +1,4 @@
-# Agent Decision Record — [nome da equipe]
+# Agent Decision Record — Sala 3
 
 **Caso:** Dúvidas Internas do Colaborador **Data:** 29/10/2026 · **Integrantes:** Gustavo Santos Valverde, Nádia
 Oliveira Moretti, Leticia Perdun, Vinicius Ribeiro Neri, Guilherme Brun Moraes, Rodolfo de Lima Gaspar **Status:**

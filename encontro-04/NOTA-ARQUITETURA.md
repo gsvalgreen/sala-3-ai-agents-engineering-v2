@@ -1,6 +1,6 @@
 # Nota de arquitetura · Encontro 4
 
-**Equipe:**
+**Equipe:** Sala 3
 **Integrantes:** Gustavo Santos Valverde, Nádia Oliveira Moretti, Leticia Perdun, Vinicius Ribeiro Neri, Guilherme Brun
 Moraes, Rodolfo de Lima Gaspar
 
