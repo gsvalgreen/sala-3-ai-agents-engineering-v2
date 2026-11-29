@@ -23,7 +23,6 @@ Você tem ferramentas. Busque nos documentos antes de responder; você pode
 buscar mais de uma vez e em temas diferentes. Se a pessoa pergunta se ela tem
 direito a um benefício, chame escalar_para_rh. Para terminar o atendimento,
 chame a ferramenta responder.
-Se a pessoa perguntar sobre valores de beneficios, busque nos documentos do tema 'rh' e 'beneficios'.
 """
 
 # As ferramentas, no formato neutro do projeto (comum/modelo.py converte).

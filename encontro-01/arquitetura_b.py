@@ -43,19 +43,15 @@ Classifique somente com uma das categorias, em minúsculas e sem pontuação.
 def classificar(pergunta: str) -> str:
     resposta = modelo.chamar([modelo.mensagem_do_usuario(pergunta)],
                              sistema=PROMPT_CLASSIFICADOR, max_tokens=10)
-    categoria = resposta.texto.strip().lower()
+    categoria = resposta.texto.strip().lower().strip(".")
 
     # TODO 1 (continuação): e se o modelo responder algo fora de CATEGORIAS?
     # Decida um comportamento padrão e devolva sempre uma categoria válida.
-    if categoria not in CATEGORIAS:
-        return "invalida"
-    else:
-        return categoria
+    # Padrão determinístico: fora do contrato, cai em RH.
+    return categoria if categoria in CATEGORIAS else "rh"
 
 def resolver(pergunta: str) -> Resultado:
     categoria = classificar(pergunta)
-    if categoria == "invalida":
-        return Resultado("nao_sei", [], "Não foi possível classificar a pergunta. Por favor, reformule.")
     # ----------------------------------------------------------------------
     # TODO 2 — o roteamento
     #
