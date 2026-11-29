@@ -1,4 +1,4 @@
-# Tool Contract Sheet · Equipe [nome da equipe]
+# Tool Contract Sheet · Equipe Sala 3
 
 **Encontro 2 · Entrega de 10%: esta planilha e o código** · Caso: Aurora Tecnologia
 
