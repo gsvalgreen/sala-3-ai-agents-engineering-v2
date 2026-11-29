@@ -58,7 +58,7 @@ Perguntas para decidir
 import unicodedata
 
 from ferramentas import ErroDeFerramenta  # para devolver erros legíveis ao modelo (veja ferramentas.py)
-from sistemas import PlanilhaGoogle
+from sistemas import PlanilhaGoogle, radicais
 
 SHEETS = PlanilhaGoogle()
 PLANILHA_ID = "planilha-rede-credenciada"
@@ -81,7 +81,15 @@ def normalizar(texto: str) -> str:
 #   3. filtrar (normalizar() ajuda)
 #   4. devolver {"resultados": [...], ...}
 # ======================================================================
-def consultar_rede_credenciada(cidade: str, tipo: str, especialidade: str = "", atende_24_horas: str = "") -> dict:
+LIMITE_RESULTADOS = 10  # o mesmo limite prometido na descrição do contrato
+
+
+def _tipo(texto: str) -> str:
+    """'Pronto-socorro' e 'pronto socorro' -> 'pronto socorro'."""
+    return normalizar(str(texto).replace("-", " "))
+
+
+def consultar_rede_credenciada(cidade: str, tipo: str = "", especialidade: str = "", atende_24_horas: str = "") -> dict:
     planilha = SHEETS.ler(PLANILHA_ID, ABA)
     cabecalho = planilha['values'][0]
     linhas = planilha['values'][1:]
@@ -96,10 +104,11 @@ def consultar_rede_credenciada(cidade: str, tipo: str, especialidade: str = "", 
         resultados.append(registro)
 
     resultados = [r for r in resultados if r["cidade"] == normalizar(cidade) and
-                  (tipo is None or normalizar(r["tipo"]) == normalizar(tipo))
+                  (not tipo or _tipo(r["tipo"]) == _tipo(tipo))
                   and (
-                          especialidade == ""
-                          or normalizar(especialidade) in normalizar(r["especialidades"].split(";").strip())
+                          not especialidade
+                          # por radicais: "exame de sangue" encontra "exames de sangue"
+                          or radicais(especialidade) <= radicais(r["especialidades"])
                   )
                   and (
                           normalizar(atende_24_horas) in {"", "nao", "não"}
@@ -108,7 +117,7 @@ def consultar_rede_credenciada(cidade: str, tipo: str, especialidade: str = "", 
                   and (
                           normalizar(r["situacao"]) == "ativo"
                   )]
-    return {"resultados": resultados, "fonte": f"{PLANILHA_ID}"}
+    return {"resultados": resultados[:LIMITE_RESULTADOS], "fonte": f"{PLANILHA_ID}"}
 
 
 # ======================================================================

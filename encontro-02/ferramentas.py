@@ -205,4 +205,8 @@ CAMPOS_SENSIVEIS = {"cpf", "salario_base", "valor_negociado_consulta"}
 # geraria uma nova a cada tentativa.
 # ======================================================================
 def gerar_chave_idempotencia(categoria: str, descricao: str) -> str | None:
-    return None   # sem idempotência: cada chamada cria um chamado novo
+    # Mesma categoria + mesmas palavras relevantes (radicais, sem acento e sem ordem) = mesmo pedido.
+    # A janela é o atendimento: o service desk é reiniciado a cada caso.
+    # Limite: se o modelo reescrever a descrição com outras palavras, a chave muda.
+    # Por isso o contrato pede para repetir com os MESMOS argumentos.
+    return categoria + ":" + " ".join(sorted(radicais(descricao)))

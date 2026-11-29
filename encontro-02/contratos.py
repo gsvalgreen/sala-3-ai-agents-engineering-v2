@@ -81,23 +81,22 @@ CONTRATOS = {
     "consultar_politica_rh": {
         "descricao": ("Busca nas políticas de RH na wiki da Aurora. "
                       "Use para dúvidas sobre férias, licenças, trabalho remoto, jornada, integração, políticas gerais. "
-                      "Use para verificar se não há informações conflitantes sobre benefícios (ex vale refeicao) em conjunto com consultar_regra_beneficio. "
                       "Devolve até 2 páginas com o `id` das páginas (para citar como fonte) e o `trecho` relevante. "
-                      "Se houver informações conflitantes entre dois documentos, use sempre o desfecho `nao_sei` informando os id dos documentos usados."
+                      "Se houver informações conflitantes entre dois documentos, use sempre o desfecho `nao_sei` informando os id dos documentos usados. "
                       "(\"integracao\" é o guia de boas-vindas para recem contratados, incluíndo beneficios disponíveis na contratação; "
-                      "\"geral\" busca em todas as políticas.)"),
+                      "\"geral\" busca em todas as políticas.) "
+                      "Não use para dúvidas de TI nem para confirmar eligibilidade de benefícios."),
         "parametros": {  # JSON Schema da entrada
             "type": "object",
             "properties": {
-                "pergunta": {"type": "string", "maxLength": 300, "description": "..."},
+                "pergunta": {"type": "string", "maxLength": 300, "description": "Pergunta do colaborador, em português, referente a política de RH que deseja consultar."},
                 "tema": {"type": "string",
                          "enum": ["ferias", "trabalho_remoto", "licencas", "jornada", "integracao", "geral"],
-                         "description": "..."}},
+                         "description": "Tema da política de RH que deseja consultar. Se não informado, busca em todas as políticas."}},
             "required": ["pergunta"],
             "additionalProperties": False,
         },
-        "saida": ["id", "titulo", "tema", "dono", "atualizado_em", "trecho", "texto_completo", "caminho", "permissoes",
-                  "tags", "revisoes"],
+        "saida": ["id", "titulo", "tema", "atualizado_em", "trecho", "tags", "revisoes"],
     },
 
     # ==================================================================
@@ -117,23 +116,49 @@ CONTRATOS = {
     "abrir_chamado_ti": {
         "descricao": ("Cria um chamado no service desk de TI. "
                       "Use quando a dúvida do colaborador não puder ser resolvida com a base de conhecimento de TI "
-                      "ou quando o colaborador solicitar ajuda. "
-                      "Devolve o id do chamado, status, prazo de atendimento, grupo_resolvedor e prazo_atendimento."),
+                      "ou quando o colaborador solicitar abertura de um chamado. "
+                      "Devolve o id do chamado, status, prazo_atendimento, grupo_resolvedor e chave_idempotencia. "
+                      "Não use sem antes consultar a base de conhecimento de TI, também não use para dúvidas de RH nem para benefícios. "
+                      "Se a chamada devolver timeout, o chamado pode já ter sido criado: repita UMA única vez, com "
+                      "exatamente os mesmos argumentos (categoria, descricao e urgencia). A ferramenta é idempotente: "
+                      "a repetição devolve o chamado já existente em vez de criar outro. Informe ao colaborador o id "
+                      "e o prazo do chamado e encerre com o desfecho 'responder'. Se a repetição também falhar, não "
+                      "tente de novo: diga que o pedido foi enviado, oriente a conferir no portal de chamados de TI "
+                      "e encerre com o desfecho 'responder'."),
         "parametros": {
             "type": "object",
             "properties": {
                 "categoria": {"type": "string", "enum": ["equipamento", "acesso", "software", "vpn", "outro"],
-                              "description": "..."},
+                              "description": (
+                                  "Categoria do chamado, conforme as políticas de TI. "
+                                  "equipamento: defeito, quebra, perda ou roubo do notebook corporativo, e pedido de "
+                                  "periféricos (mouse, teclado, headset). "
+                                  "acesso: conta, senha e autenticação em dois fatores, inclusive perda do celular "
+                                  "usado no segundo fator (é acesso, não equipamento). "
+                                  "software: instalação de programa ou extensão de navegador que não está na "
+                                  "Central de Software. "
+                                  "vpn: VPN que não conecta mesmo depois de reiniciar o cliente, ou sistema interno "
+                                  "que não abre fora do escritório. "
+                                  "outro: só quando nenhuma das anteriores se aplica.")},
                 "descricao": {"type": "string", "minLength": 15, "maxLength": 500,
-                              "description": "..."},
+                              "description": "Descrição detalhada do problema ou solicitação do colaborador."},
                 "urgencia": {"type": "string", "enum": ["baixa", "media", "alta"], "default": "media",
-                             "description": "..."},
+                             "description": (
+                                 "Urgência do chamado; define o prazo de atendimento "
+                                 "(alta: 4 horas úteis, media: 1 dia útil, baixa: 3 dias úteis). "
+                                 "alta: o colaborador está impedido de trabalhar, sem acesso a nenhum sistema ou "
+                                 "sem equipamento. Ex.: perda do celular do segundo fator (a política de TI pede "
+                                 "chamado urgente), notebook que não liga, quebrado, perdido ou roubado. "
+                                 "media: o problema atrapalha o trabalho, mas há alternativa. Ex.: VPN que não "
+                                 "conecta mesmo depois de reiniciar o cliente, defeito que não impede o uso do notebook. "
+                                 "baixa: pedido sem impacto imediato. Ex.: programa fora da Central de Software, "
+                                 "troca de periférico. "
+                                 "Quando não informado, assume 'media'.")},
             },
             "required": ["categoria", "descricao"],
             "additionalProperties": False,
         },
-        "saida": ["id", "status", "categoria", "urgencia", "descricao", "prazo_atendimento", "grupo_resolvedor",
-                  "fila_interna", "sla_interno_min", "historico", "chave_idempotencia"],
+        "saida": ["id", "status", "prazo_atendimento", "grupo_resolvedor", "chave_idempotencia"],
     },
 
     # ==================================================================
@@ -152,25 +177,25 @@ CONTRATOS = {
     # ==================================================================
     "verificar_elegibilidade_beneficio": {
         "descricao": ("Lê o cadastro do colaborador no sistema de RH e faz uma PRÉ-ANÁLISE automática. "
-                      "Use para saber se um colaborador específico tem direito a um dos benefícios disponíveis."
-                      "O Resultado da pré-análise serve para triagem, mas não é confirmação de elegibilidade, "
-                      "SEMPRE escale (desfecho `escalar`) a confirmação para o RH, que só ele pode confirmar, depois de analisar a documentação."
-                      "Se o id do colaborador não for informado, informe as regras do benefício e escale (desfecho `escalar`) para RH."
-                      "Nunca confirme o resultado da pré-análise do colaborador a um benefício mesmo que a pré-análise indique que ele tem direito, "
-                      "escale (desfecho `escalar`) para o RH."
+                      "Use para saber se um colaborador específico tem direito a um dos benefícios disponíveis. "
+                      "Chame esta ferramenta primeiro e depois chame escalar_para_rh, informando no motivo o resultado "
+                      "da pré-análise. A pré-análise é só triagem: nunca a comunique como confirmação de direito, "
+                      "mesmo quando indicar que o colaborador atende aos critérios. Só o RH confirma, depois de "
+                      "analisar a documentação. "
+                      "Se o colaborador não informar o próprio id, não chame esta ferramenta: chame direto escalar_para_rh. "
+                      "Não use para dúvidas gerais sobre um benefício (valor, prazos, como pedir), nem para consultar as regras dos benefícios."
                       ),
         "parametros": {
             "type": "object",
             "properties": {
-                "colaborador_id": {"type": "string", "pattern": "^[0-9]+$", "description": "..."},
+                "colaborador_id": {"type": "string", "pattern": "^[0-9]+$", "description": "Id do colaborador que está sendo verificado, obrigatório. Ex.: '1043'."},
                 "beneficio": {"type": "string", "enum": ["vale_refeicao", "plano_de_saude", "auxilio_creche"],
-                              "description": "..."},
+                              "description": "Categoria do benefício que está sendo verificado, obrigatório. Ex.: 'plano_de_saude'."},
             },
             "required": ["colaborador_id", "beneficio"],
             "additionalProperties": False,
         },
-        "saida": ["colaborador_id", "nome", "regime", "admissao", "dependentes", "beneficios_ativos",
-                  "beneficio", "pre_analise", "criterios_verificados", "aviso"],
+        "saida": ["colaborador_id", "beneficio", "pre_analise", "criterios_verificados", "aviso"],
     },
 }
 
